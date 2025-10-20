@@ -22,7 +22,8 @@ export default function TaskList({ small }: any) {
     )
     ?.filter((f: TaskTypes) =>
       f?.title?.toLowerCase()?.includes(search?.toLowerCase())
-    );
+    ).sort((a:any, b:any) =>sortBy !== "" && sortBy === "name"?  
+         a.title.localeCompare(b.title) : b.title.localeCompare(a.title))
 
   useEffect(() => setTasks(getTasks()), []);
 
@@ -61,10 +62,11 @@ export default function TaskList({ small }: any) {
             <div className="flex gap-4">
               <select className="border-1 cursor-pointer outline-0 rounded" defaultValue={sortBy} onChange={(e)=> {
               searchParams.set('sortBy',e?.target?.value)
+              setSearchParams(searchParams)
             }}>
-              <option value={""} disabled>Sort By</option>
-              <option value={"date"} disabled>Due Date</option>
-              <option value={"name"} disabled>Task Name</option>
+              <option value={""} disabled >Sort By</option>
+              <option value={"name"}>Task Name</option>
+              <option value={"name-dsc"}>Task Name (Desc)</option>
             </select>
             <AddTaskModal handleSave={handleSave} />
             </div>
