@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Container from "./Container";
 import { Link, useSearchParams } from "react-router-dom";
 import { getTasks, saveTasks } from "../api/mockApi";
@@ -9,14 +9,26 @@ import SearchBar from "./SearchBar";
 import PopConfirm from "./PopConfirm";
 import dayjs from "dayjs";
 import TaskForm from "./TaskForm";
+import { PageStateTypes, Pagination } from "./Pagination";
+
 
 export default function TaskList({ small }: any) {
-  const [tasks, setTasks] = useState([]);
+  const [tasks, setTasks] = useState<TaskTypes>();
   const [searchParams, setSearchParams] = useSearchParams();
+
+  
+  const [pagestate, setPageState] = useState<PageStateTypes>({
+    page:1,
+    perPage:2
+  })
+  console.log(pagestate)
+
+  const dataPerPage = parseInt(searchParams.get("perPage") || "1")
+  const dataPage = parseInt(searchParams.get("page")||"1")
   const status = searchParams.get("status") ?? "";
   const search = searchParams.get("query") ?? "";
   const sortBy = searchParams.get("sortBy") ?? "";
-  const filteredData = tasks
+  const filteredData = tasks && tasks
     ?.filter((f: TaskTypes) =>
       status !== "" ? f?.status?.toLowerCase() === status : true
     )
@@ -36,14 +48,14 @@ export default function TaskList({ small }: any) {
 
   const handleSave = (task: any) => {
     if (task.id) {
-      persist(tasks.map((t: any) => (t.id === task.id ? task : t)));
+      persist(tasks?.map((t: any) => (t.id === task.id ? task : t)));
     } else {
       persist([...tasks, { ...task, id: Date.now() }]);
     }
   };
 
   const handleDelete = (id: any) =>
-    persist(tasks.filter((t: any) => t.id !== id));
+    persist(tasks?.filter((t: any) => t.id !== id));
 
   const statusChange = (status: "" | "pending" | "done") => {
     searchParams.set("status", status);
@@ -123,11 +135,11 @@ export default function TaskList({ small }: any) {
                   </td>
                 </tr>
               ) : (
-                filteredData?.map((t: any, i: number) => {
+                tasks?.slice((pagestate?.page-1)*pagestate?.perPage, pagestate?.page*pagestate?.perPage)?.map((t: any, i: number) => {
                   return (
                     <tr key={i} className="pt-2">
                       <td>{i + 1}</td>
-                      <td>{t?.title}</td>
+                      <td>{t?.title + " " + (i+1)}</td>
                       <td>{dayjs(t?.dueDate).format("MM DD YYYY - HH:MM ")}</td>
                       <td>
                         <button
@@ -178,6 +190,7 @@ export default function TaskList({ small }: any) {
             </table>
           </div>
         </div>
+        <Pagination data={tasks} pageState={pagestate} changePageState={setPageState} />
       </div>
     </Container>
   );
